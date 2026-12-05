@@ -1,6 +1,6 @@
 {
   "name": "t-0hmura",
-  "description": "A skill plugin that lets AI agents run the peer review of a manuscript so that it can end. The findings of independent reviewers from different model families are checked against the manuscript, false positives are removed, and an editor decides by fixed criteria. A revision round checks only whether the previous required items were resolved.",
+  "description": "A skill plugin that lets AI agents run the peer review of a manuscript. The findings of independent reviewers from different model families are checked against the manuscript, false positives are removed, and an editor decides by fixed criteria. A revision round checks only whether the previous required items were resolved.",
   "owner": {
     "name": "Takuto Ohmura"
   },
@@ -8,7 +8,7 @@
     {
       "name": "peer-review",
       "source": "./",
-      "description": "A skill plugin that lets AI agents run the peer review of a manuscript so that it can end. The findings of independent reviewers from different model families are checked against the manuscript, false positives are removed, and an editor decides by fixed criteria. A revision round checks only whether the previous required items were resolved."
+      "description": "A skill plugin that lets AI agents run the peer review of a manuscript. The findings of independent reviewers from different model families are checked against the manuscript, false positives are removed, and an editor decides by fixed criteria. A revision round checks only whether the previous required items were resolved."
     }
   ]
 }
