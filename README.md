@@ -58,6 +58,8 @@ The skill was tested on one accepted manuscript, using the version that received
 
 The required items are suggestions from models. Check each one against the manuscript before acting on it.
 
+The decision can be severe. AI reviews, especially by Claude and Codex, generally seem stricter than reviews by people, so keep this in mind when you read the decision.
+
 
 ## License
 
