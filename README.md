@@ -4,7 +4,7 @@
 
 English | [日本語](README.ja.md)
 
-This **skill** plugin lets **AI agents** run the **peer review of a manuscript** with a panel of reviewer models and an editor who decides by fixed criteria, so that the review can end instead of asking for a revision every time. From a manuscript and its Supporting Information in any format (Word, LaTeX, PDF, Markdown and so on), the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
+This **skill** plugin lets **AI agents** run the **peer review of a manuscript** with a panel of reviewer models and an editor who decides by fixed criteria. From the manuscript files, such as the main text and the Supporting Information (Word, LaTeX, PDF, Markdown or anything else), and the data, the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
 
 The design draws on the meta-review of independent reviews in [The AI Scientist](https://arxiv.org/abs/2408.06292) and the removal of invalid weaknesses in [DIAGPaper](https://arxiv.org/abs/2601.07611).
 
@@ -49,16 +49,11 @@ After revising, ask:
 The agent then reads only the previous required items, the response and the changed text, and does not review the whole manuscript again.
 
 
-## Tested models
-
-The skill was tested on one accepted manuscript, using the version that received the first-round reviews and the accepted version. With Sonnet 5.5 max, Astra 6.2 max and Gemini 4 Neon high as reviewers, Sol 6.2 for the fact check and the ledger, and Sonnet 5.5 max as the editor, both versions got Minor revision, and the required items of the first version included four of the ten points that the journal's reviewers raised, and part of a fifth. The number of required items varied from 9 to 17 between editor runs on the same issues.
-
-
 ## Limitations
 
 The required items are suggestions from models. Check each one against the manuscript before acting on it.
 
-The decision can be severe. AI reviews, especially by Claude and Codex, generally seem stricter than reviews by people, so keep this in mind when you read the decision.
+The decision can be severe. AI reviews, especially by Claude and Codex, generally seem stricter than reviews by people.
 
 
 ## License
