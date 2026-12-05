@@ -51,7 +51,7 @@ The agent then reads only the previous required items, the response and the chan
 
 ## Limitations
 
-The decision can be severe. AI reviews, especially by Claude and Codex, generally seem stricter than reviews by people.
+AI reviews, especially by Claude and Codex, are often overly severe or nitpicky. Some models, such as Gemini Neon, can instead be too lenient. The skill is meant as a tool for checking your own research for oversights.
 
 
 ## License
