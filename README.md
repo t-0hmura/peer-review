@@ -4,7 +4,7 @@
 
 English | [日本語](README.ja.md)
 
-This **skill** plugin lets **AI agents** run the **peer review of a manuscript** with a panel of reviewer models and an editor who decides by fixed criteria. From the manuscript files, such as the main text and the Supporting Information (Word, LaTeX, PDF, Markdown or anything else), and the data, the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
+This **skill** plugin lets **AI agents** run a **peer review simulation** of a manuscript with a panel of reviewer models and an editor who decides by fixed criteria. From the manuscript files, such as the main text and the Supporting Information (Word, LaTeX, PDF, Markdown or anything else), and the data, the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
 
 The design draws on the meta-review of independent reviews in [The AI Scientist](https://arxiv.org/abs/2408.06292) and the removal of invalid weaknesses in [DIAGPaper](https://arxiv.org/abs/2601.07611).
 

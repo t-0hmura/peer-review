@@ -4,7 +4,7 @@
 
 [English](README.md) | 日本語
 
-**AIエージェント**に、複数のモデルの査読役と、決まった基準で判定するeditorによる**論文原稿の査読**を行わせるskillのプラグインです。本文とSupporting Informationなどの原稿（Word・LaTeX・PDF・Markdownなどなんでも）とデータをもとに、必須項目を1件ずつ原稿と照合したうえで判定の通知を作成させ、改稿の回ではその項目で指摘した問題が解決したかだけを確認させることができます。
+**AIエージェント**に、複数のモデルの査読役と、決まった基準で判定するeditorによる**論文原稿の査読シミュレーション**を行わせるskillのプラグインです。本文とSupporting Informationなどの原稿（Word・LaTeX・PDF・Markdownなどなんでも）とデータをもとに、必須項目を1件ずつ原稿と照合したうえで判定の通知を作成させ、改稿の回ではその項目で指摘した問題が解決したかだけを確認させることができます。
 
 独立した査読をまとめる[The AI Scientist](https://arxiv.org/abs/2408.06292)のmeta-reviewと、妥当でない弱点の指摘を除く[DIAGPaper](https://arxiv.org/abs/2601.07611)を参考にしています。
 
