@@ -51,8 +51,6 @@ The agent then reads only the previous required items, the response and the chan
 
 ## Limitations
 
-The required items are suggestions from models. Check each one against the manuscript before acting on it.
-
 The decision can be severe. AI reviews, especially by Claude and Codex, generally seem stricter than reviews by people.
 
 
