@@ -1,10 +1,10 @@
-# `peer-review` skill v1.0.0
+# `peer-review` skill v1.1.0
 
 [![License](https://img.shields.io/github/license/t-0hmura/peer-review)](LICENSE)
 
 [English](README.md) | 日本語
 
-**AIエージェント**に、複数のモデルの査読役と、決まった基準で判定するeditorによる**論文原稿の査読**を行わせるskillのプラグインです。判定を査読役から切り離すので、毎回revisionを求められて査読が終わらなくなることを防げます。WordかMarkdownの本文とSupporting Informationをもとに、必須項目を1件ずつ原稿と照合したうえで判定の通知を作成させ、改稿の回ではその項目で指摘した問題が解決したかだけを確認させることができます。
+**AIエージェント**に、複数のモデルの査読役と、決まった基準で判定するeditorによる**論文原稿の査読**を行わせるskillのプラグインです。判定を査読役から切り離すので、毎回revisionを求められて査読が終わらなくなることを防げます。本文とSupporting Information（Word・LaTeX・PDF・Markdownなど、形式は問いません）をもとに、必須項目を1件ずつ原稿と照合したうえで判定の通知を作成させ、改稿の回ではその項目で指摘した問題が解決したかだけを確認させることができます。
 
 独立した査読をまとめる[The AI Scientist](https://arxiv.org/abs/2408.06292)のmeta-reviewと、妥当でない弱点の指摘を除く[DIAGPaper](https://arxiv.org/abs/2601.07611)を参考にしています。
 

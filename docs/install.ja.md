@@ -81,7 +81,7 @@ git -C ~/peer-review pull
 
 ## 必要な環境
 
-Python 3.9 以上（標準ライブラリだけ）と、使うモデルのコマンドラインツール（Claude Code の `claude`、Codex の `codex`、Antigravity の `agy`）のインストールとログインが必要です。査読は 2 本以上終われば進むので、3 つのツールのうち 2 つあれば足ります。インストールしたスキルのディレクトリ（`SKILL.md` がある場所）で以下を実行してください。
+Python 3.9 以上（標準ライブラリだけ）と、使うモデルのコマンドラインツール（Claude Code の `claude`、Codex の `codex`、Antigravity の `agy`）が必要です。ツールはインストールしてログインしておいてください。査読は 2 本以上終われば進むので、3 つのツールのうち 2 つあれば足ります。PDF を渡すときは、pdftotext（poppler）か Python の pypdf があれば、text だけを読む査読役（Gemini）にも本文が渡ります。インストールしたスキルのディレクトリ（`SKILL.md` がある場所）で以下を実行してください。
 
 ```bash
 python scripts/peer_review.py --help

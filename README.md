@@ -1,10 +1,10 @@
-# `peer-review` skill v1.0.0
+# `peer-review` skill v1.1.0
 
 [![License](https://img.shields.io/github/license/t-0hmura/peer-review)](LICENSE)
 
 English | [日本語](README.ja.md)
 
-This **skill** plugin lets **AI agents** run the **peer review of a manuscript** with a panel of reviewer models and an editor who decides by fixed criteria, so that the review can end instead of asking for a revision every time. From a manuscript and its Supporting Information in Word or Markdown, the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
+This **skill** plugin lets **AI agents** run the **peer review of a manuscript** with a panel of reviewer models and an editor who decides by fixed criteria, so that the review can end instead of asking for a revision every time. From a manuscript and its Supporting Information in any format (Word, LaTeX, PDF, Markdown and so on), the agent writes a decision letter whose required items are each checked against the manuscript, and in a revision round it checks only whether those items were resolved.
 
 The design draws on the meta-review of independent reviews in [The AI Scientist](https://arxiv.org/abs/2408.06292) and the removal of invalid weaknesses in [DIAGPaper](https://arxiv.org/abs/2601.07611).
 

@@ -2,14 +2,17 @@
 """peer-review: independent reviews -> fact check -> issue ledger (false positives out) -> editor.
 
 usage:
-  peer_review.py prepare OUT LABEL=file.docx|file.md ... [--data archive.zip]
+  peer_review.py prepare OUT LABEL=FILE|DIR ... [--data archive.zip]
   peer_review.py run OUT [--venue NAME] [--panel opus,astra,carbon] [--restricted]
                  [--checker sol-high,opus] [--triage sol,opus] [--editor opus,sonnet,astra] [--force STAGE]
-  peer_review.py round2 OUT2 --prev OUT LABEL=file.docx|file.md ... --response file.docx|file.md
+  peer_review.py round2 OUT2 --prev OUT LABEL=FILE|DIR ... --response FILE
                  [--data archive.zip] [--venue NAME] [--restricted] [--editor opus,sonnet,astra]
   peer_review.py status OUT
 
 LABEL is the file name the reviewers see (manuscript, supporting_information, ...).
+Any file or directory is given to the reviewers as it is, except a Word file, which is
+converted to Markdown and figures. A PDF also gets its text in LABEL.txt when pdftotext
+or the pypdf package is available.
 A model is a name from MODELS (opus, fable, sonnet, haiku, astra, sol, sol-high, carbon,
 neon) or a spec KIND:MODEL[:EFFORT] with KIND claude, codex or agy, for example
 claude:claude-opus-5-5:max or agy:gemini-4-neon-high.
@@ -212,12 +215,88 @@ def finished_checks(out, run):
             for s, r in sorted(run.get('checks', {}).items()) if r['status'] == 'ok']
 
 
+def is_text(p):
+    try:
+        b = Path(p).read_bytes()
+        b.decode('utf-8')
+    except (OSError, UnicodeDecodeError):
+        return False
+    return b'\0' not in b
+
+
+def pdf_text(src):
+    """The text of a PDF with a marker per page, and the tool that made it; (None, None) when no tool can."""
+    pages, tool = None, None
+    if shutil.which('pdftotext'):
+        r = subprocess.run(['pdftotext', '-layout', str(src), '-'], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            pages, tool = r.stdout.rstrip('\f\n').split('\f'), 'pdftotext'
+    if pages is None:
+        try:
+            import pypdf
+            pages, tool = [pg.extract_text() or '' for pg in pypdf.PdfReader(str(src)).pages], 'pypdf'
+        except Exception:
+            return None, None
+    return '\n'.join(f'--- page {i + 1} ---\n{t}' for i, t in enumerate(pages)), tool
+
+
+def bring(src, dest, label):
+    """Copy a file or directory as it is into dest; a PDF also gets a text version.
+    Returns the entry (label, file, text) and a line for the log."""
+    if src.is_dir():
+        shutil.copytree(src, dest / label, dirs_exist_ok=True)
+        n = sum(1 for p in src.rglob('*') if p.is_file())
+        return {'label': label, 'file': label, 'text': None}, f'{label}: copied the directory {src} files={n}'
+    name = label + src.suffix
+    shutil.copy(src, dest / name)
+    if is_text(src):
+        return {'label': label, 'file': name, 'text': name}, f'{label}: copied {src}'
+    text, tool = pdf_text(src) if src.suffix.lower() == '.pdf' else (None, None)
+    if text:
+        (dest / f'{label}.txt').write_text(text)
+        return ({'label': label, 'file': name, 'text': f'{label}.txt'},
+                f'{label}: copied {src}; text from {tool} in {label}.txt, pages={text.count("--- page ")} '
+                f'(equations, tables and figures may be garbled there; the reviewers also get the original)')
+    return ({'label': label, 'file': name, 'text': None},
+            f'{label}: copied {src} as it is; no text version, so a reviewer that takes only text (Gemini) will not see it')
+
+
+def manifest(out):
+    """The inputs as prepare recorded them; for a run made before prepare.json, the Markdown files."""
+    f = out / 'prepare.json'
+    if f.exists():
+        return json.loads(f.read_text())
+    return [{'label': p.stem, 'file': p.name, 'text': p.name} for p in sorted((out / 'inputs').glob('*.md'))]
+
+
+def text_units(out):
+    """label (or label/path in a directory input) -> its text file under inputs/."""
+    units = {}
+    for e in manifest(out):
+        if e['text']:
+            units[e['label']] = e['text']
+            continue
+        d = out / 'inputs' / e['file']
+        if d.is_dir():
+            for p in sorted(d.rglob('*')):
+                if p.is_file() and is_text(p):
+                    units[f"{e['label']}/{p.relative_to(d)}"] = str(p.relative_to(out / 'inputs'))
+    return units
+
+
 def input_files(out):
-    return sorted(p.name for p in (out / 'inputs').glob('*.md'))
+    """The text of the inputs, put into the prompt of a reviewer that takes only text (Gemini)."""
+    return list(text_units(out).values())
+
+
+def shown(out, e):
+    if (out / 'inputs' / e['file']).is_dir():
+        return f"the directory {e['file']}/"
+    return e['file'] if e['text'] in (None, e['file']) else f"{e['file']} (its text, extracted automatically, is in {e['text']})"
 
 
 def files_phrase(out):
-    parts = [*input_files(out)]
+    parts = [shown(out, e) for e in manifest(out)]
     if (out / 'inputs' / 'figures').exists():
         parts.append('the figures in figures/')
     if (out / 'inputs' / 'data').exists():
@@ -226,9 +305,8 @@ def files_phrase(out):
 
 
 def review_prompt(out, venue):
-    desc = {'manuscript.md': 'the manuscript is manuscript.md',
-            'supporting_information.md': 'the Supporting Information is supporting_information.md'}
-    bits = [desc.get(n, f'{n} is also supplied') for n in input_files(out)]
+    desc = {'manuscript': 'the manuscript is {}', 'supporting_information': 'the Supporting Information is {}'}
+    bits = [desc.get(e['label'], '{} is also supplied').format(shown(out, e)) for e in manifest(out)]
     if (out / 'inputs' / 'figures').exists():
         bits.append('the figures are in the figures/ directory')
     if (out / 'inputs' / 'data').exists():
@@ -248,22 +326,25 @@ def fill(name, **kw):
 def prepare(out, docs, data):
     inp = out / 'inputs'
     inp.mkdir(parents=True, exist_ok=True)
-    lines = []
+    lines, entries = [], []
     for arg in docs:
         if '=' not in arg:
             sys.exit(f'{arg}: give LABEL=file')
         label, path = arg.split('=', 1)
         src = Path(path)
-        if src.suffix == '.docx':
+        if not src.exists():
+            sys.exit(f'{src}: not found')
+        if src.suffix.lower() == '.docx':
             r = subprocess.run([PY, str(HERE / 'docx2md.py'), str(inp), f'{label}={src}'], capture_output=True, text=True)
             if r.returncode:
                 sys.exit(r.stderr)
+            entries.append({'label': label, 'file': f'{label}.md', 'text': f'{label}.md'})
             lines.append(r.stdout.strip())
-        elif src.suffix == '.md':
-            shutil.copy(src, inp / f'{label}.md')
-            lines.append(f'{label}: copied {src}')
         else:
-            sys.exit(f'{src}: give .docx or .md (convert a PDF to Markdown first)')
+            e, line = bring(src, inp, label)
+            entries.append(e)
+            lines.append(line)
+    (out / 'prepare.json').write_text(json.dumps(entries, indent=1, ensure_ascii=False))
     if data:
         with zipfile.ZipFile(data) as z:
             z.extractall(inp / 'data')
@@ -272,8 +353,8 @@ def prepare(out, docs, data):
         lines.append(f'data: {data} files={len(names)}')
     (out / 'prepare.log').write_text('\n'.join(lines) + '\n')
     print('\n'.join(lines))
-    print(f'prepare: out={out} files={",".join(input_files(out))} — compare the counts with the originals '
-          f'(hyphens, equations, figures, tables) before running the reviewers')
+    print(f'prepare: out={out} files={",".join(e["file"] for e in entries)} — compare converted and extracted '
+          f'text with the originals (the counts above: hyphens, equations, figures, tables) before running the reviewers')
 
 
 # ---------------------------------------------------------------- stages
@@ -443,25 +524,38 @@ def cmd_round2(a):
         sys.exit(f'{prev}/decision.md is missing')
     prepare(out, a.docs, a.data)
     resp = Path(a.response)
-    if resp.suffix == '.docx':
+    if not resp.exists():
+        sys.exit(f'{resp}: not found')
+    rdir = out / 'response'
+    shutil.rmtree(rdir, ignore_errors=True)
+    rdir.mkdir()
+    if resp.suffix.lower() == '.docx':
         tmp = Path(tempfile.mkdtemp(prefix='rv_resp_'))
         subprocess.run([PY, str(HERE / 'docx2md.py'), str(tmp), f'response={resp}'], check=True)
-        shutil.copy(tmp / 'response.md', out / 'response.md')
+        shutil.copy(tmp / 'response.md', rdir / 'response.md')
+        r_entry = {'label': 'response', 'file': 'response.md', 'text': 'response.md'}
     else:
-        shutil.copy(resp, out / 'response.md')
+        r_entry, line = bring(resp, rdir, 'response')
+        print(line)
     diff = []
-    for new in sorted((out / 'inputs').glob('*.md')):
-        old = prev / 'inputs' / new.name
-        a_lines = old.read_text().splitlines() if old.exists() else []
-        diff += difflib.unified_diff(a_lines, new.read_text().splitlines(), f'previous/{new.name}',
-                                     f'revised/{new.name}', lineterm='')
+    old_u, new_u = text_units(prev), text_units(out)
+    for key, new_t in new_u.items():
+        old_t = old_u.get(key)
+        a_lines = (prev / 'inputs' / old_t).read_text().splitlines() if old_t else []
+        diff += difflib.unified_diff(a_lines, (out / 'inputs' / new_t).read_text().splitlines(),
+                                     f'previous/{old_t or new_t}', f'revised/{new_t}', lineterm='')
+    diff += [f'# {e["file"]}: no text version, compare it with the previous version directly'
+             for e in manifest(out) if not e['text'] and not (out / 'inputs' / e['file']).is_dir()]
     (out / 'changes.diff').write_text('\n'.join(diff) + '\n')
     shutil.copy(prev / 'decision.md', out / 'previous_decision.md')
     (out / 'logs').mkdir(exist_ok=True)
     work = neutral_copy(out)
-    for f in ('response.md', 'changes.diff', 'previous_decision.md'):
+    for f in ('changes.diff', 'previous_decision.md'):
         shutil.copy(out / f, work / f)
-    prompt = fill('round2.md', files=files_phrase(out), response='response.md',
+    shutil.copytree(rdir, work, dirs_exist_ok=True)
+    response = r_entry['file'] if r_entry['text'] in (None, r_entry['file']) else \
+        f"{r_entry['file']} (its text, extracted automatically, is in {r_entry['text']})"
+    prompt = fill('round2.md', files=files_phrase(out), response=response,
                   venue_clause=f' for {a.venue}' if a.venue else '')
     run = {'round': 2, 'previous': str(prev), 'venue': a.venue, 'restricted': a.restricted}
     st, who = chain_call(out, a.editor.split(','), work, out / 'decision.md', prompt, 'decision', a.restricted)

@@ -17,7 +17,7 @@ Ask an agent to review a manuscript and it asks for a revision every time, even 
 
 | Stage | What it does | Default model | Output |
 |---|---|---|---|
-| prepare | Converts .docx to Markdown and figures (tracked changes accepted, comments dropped); unpacks a data archive into data/ | `scripts/docx2md.py` | `OUT/inputs/`, counts in `prepare.log` |
+| prepare | Copies each file or directory as it is, in any format; converts .docx to Markdown and figures (tracked changes accepted, comments dropped); adds the text of a PDF as LABEL.txt when pdftotext or pypdf is available; unpacks a data archive into data/ | `scripts/docx2md.py` | `OUT/inputs/`, counts in `prepare.log` |
 | review | Sends the same one-sentence request to each reviewer in parallel, none seeing another's answer | panel | `OUT/reviews/r<N>_<model>.md` |
 | check | Splits each review into findings; for each, TRUE / FALSE / PARTLY / UNDETERMINED with file:line, whether the manuscript already addresses it, and what it asks beyond the manuscript | gpt-6.2-sol high | `OUT/checks/r<N>.md` |
 | ledger | Merges findings into issues; VALID, ALREADY-ADDRESSED, FALSE-POSITIVE or OUT-OF-SCOPE; counts the reviews that raised each | gpt-6.2-sol xhigh | `OUT/ledger.md` |
@@ -38,6 +38,7 @@ python3 $S status $D        # one line: reviewers, issue counts, decision, numbe
 python3 $S round2 <work dir>/review_v2 --prev $D manuscript=revised.docx supporting_information=si_revised.docx --response response.docx --venue "Journal name"
 ```
 
+- Inputs: any file (Word, LaTeX, PDF, Markdown, plain text) or a directory such as a LaTeX project, as `LABEL=path`. The review flow is the same for every format.
 - `--panel`: the reviewer models. Repeat a model for independent runs (`opus,opus,astra`, `opus,opus,opus`). Names: opus, fable, sonnet, haiku (Claude), astra, sol, sol-high (Codex), carbon, neon (Gemini 4 Carbon high and Neon high, through the Antigravity CLI `agy`), or a spec `KIND:MODEL[:EFFORT]` such as `claude:claude-opus-5-5:max`.
 - Only usable models are used: a reviewer that fails (out of quota, refused, empty answer) is replaced by the next model (Opus by Sonnet, then astra, then Carbon; see `FALLBACK` in the script; a spec model by another model of the panel), keeping the panel size. Fewer than two finished reviews stops the run with exit 2. The replacements are listed under `tried` in `run.json`.
 - `--restricted`: Sonnet in place of Opus and Fable at every stage, for manuscripts that trip Claude's safety classifier.

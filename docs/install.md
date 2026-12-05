@@ -79,7 +79,7 @@ git -C ~/peer-review pull
 
 ## Requirements
 
-Requires Python 3.9+ (standard library only) and the command-line tools of the models you use, installed and logged in: Claude Code (`claude`), Codex (`codex`) and Antigravity (`agy`). At least two reviewers must finish, so two of the three tools are enough. From the installed skill directory (containing `SKILL.md`), run:
+Requires Python 3.9+ (standard library only) and the command-line tools of the models you use, installed and logged in: Claude Code (`claude`), Codex (`codex`) and Antigravity (`agy`). At least two reviewers must finish, so two of the three tools are enough. To give a PDF, have pdftotext (poppler) or the Python package pypdf, so that reviewers that read only text (Gemini) also get the manuscript. From the installed skill directory (containing `SKILL.md`), run:
 
 ```bash
 python scripts/peer_review.py --help
