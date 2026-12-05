@@ -1,4 +1,4 @@
-# `peer-review` skill v1.1.0
+# `peer-review` skill v1.0.0
 
 [![License](https://img.shields.io/github/license/t-0hmura/peer-review)](LICENSE)
 
