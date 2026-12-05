@@ -1,0 +1,14 @@
+{
+  "name": "t-0hmura",
+  "description": "A skill plugin that lets AI agents simulate the peer review of a manuscript in a way that ends. Independent reviewers from different model families are fact-checked against the manuscript, false positives are removed, and an editor decides by fixed criteria; a revision round checks only the previous required items.",
+  "owner": {
+    "name": "Takuto Ohmura"
+  },
+  "plugins": [
+    {
+      "name": "peer-review",
+      "source": "./",
+      "description": "A skill plugin that lets AI agents simulate the peer review of a manuscript in a way that ends. Independent reviewers from different model families are fact-checked against the manuscript, false positives are removed, and an editor decides by fixed criteria; a revision round checks only the previous required items."
+    }
+  ]
+}
